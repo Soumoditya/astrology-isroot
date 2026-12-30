@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Janma Kundli, Vedic Birth Chart - Predictions</title>
+<meta name="description" content="Create a Vedic birth chart (Rasi chart) from date, time and place of birth. North, South and East Indian styles, Lahiri ayanamsa, whole-sign houses.">
+<meta property="og:title" content="Janma Kundli, Vedic Birth Chart">
+<meta property="og:description" content="Vedic birth chart from date, time and place of birth. North, South and East Indian styles.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vedic-chart-site.vercel.app/og.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>window.addEventListener("load",function(){if(typeof Astronomy==="undefined"){var s=document.createElement("script");s.src="https://unpkg.com/astronomy-engine@2.1.19/astronomy.browser.js";s.onload=function(){createChart();};document.head.appendChild(s);}});</script>
+<style>
+:root{--paper:#f7efdc;--paper2:#fffaf0;--ink:#2b2118;--maroon:#6b1f2a;--maroon2:#8a2f3a;--gold:#b08a3c;--gold2:#d9b96a;--line:#d8c9a3;--green:#1e7a3c;--grey:#4a4a44;--red:#b3261e;--yellow:#9a7b00}
+/* Theme is scoped to the CHART ONLY (.chart-wrap). The rest of the page
+   (form, summary, buttons, legend, table, footer) always stays warm cream,
+   in every theme. Only the chart paper changes. */
+.chart-wrap.theme-cream{--paper:#f7efdc;--paper2:#fffaf0;--ink:#2b2118;--maroon:#6b1f2a;--maroon2:#8a2f3a;--gold:#b08a3c;--gold2:#d9b96a;--line:#d8c9a3;--lagna:#f6e8c8}
+.chart-wrap.theme-patrika{--paper:#e9d18c;--paper2:#f3e2a8;--ink:#33260e;--maroon:#6e1f14;--maroon2:#8a2f1a;--gold:#8a6d1f;--gold2:#a8852a;--line:#c9a85a;--lagna:#e2c47e}
+.chart-wrap.theme-white{--paper:#ffffff;--paper2:#ffffff;--ink:#1a1a1a;--maroon:#222222;--maroon2:#333333;--gold:#8a6d2f;--gold2:#a8852a;--line:#cccccc;--lagna:#f0f0f0}
+html{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background-color:var(--paper);background-image:radial-gradient(760px 340px at 50% -110px,rgba(217,185,106,.30),transparent 70%);color:var(--ink);font-family:'Lora',Georgia,serif;line-height:1.55}
+/* ---------- premium top bar: sticky, glass, brand left, controls right ---------- */
+.topbar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,250,240,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(176,138,60,.35);box-shadow:0 6px 24px rgba(60,30,10,.07)}
+.topbar-inner{width:100%;max-width:920px;margin:0 auto;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:7px;text-decoration:none;min-width:0}
+.brand-om{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:#f2d98c;background:linear-gradient(160deg,#8a2f3a,#5c1622);box-shadow:0 4px 12px rgba(107,31,42,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.brand-name{font-family:'Playfair Display',serif;font-weight:800;font-size:16px;color:var(--maroon);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-controls{display:flex;align-items:center;gap:12px;flex:none;margin-left:auto}
+.seg{display:flex;gap:2px;background:#ece0c4;border-radius:999px;padding:3px;box-shadow:inset 0 1px 4px rgba(60,30,10,.14)}
+.seg.mode{background:transparent;border:1.5px solid rgba(176,138,60,.55);box-shadow:none}
+.seg button{border:0;background:transparent;color:#6b5a44;border-radius:999px;padding:5px 7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fffdf6;color:var(--maroon);font-weight:700;box-shadow:0 2px 8px rgba(43,33,24,.22)}
+.seg.mode button{padding:5px 7px;font-size:13px;line-height:1}
+/* Very narrow phones: the brand takes its own line rather than ever
+   running into the switches. The ellipsis on .brand-name is the last
+   resort, so text can never paint over the pills. */
+@media (max-width:360px){.topbar-inner{flex-wrap:wrap}.brand{flex:1 1 100%}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- hero: layered maroon gradient, gold glow, giant Om watermark ---------- */
+header.hero{position:relative;overflow:hidden;background:radial-gradient(120% 150% at 88% -20%,rgba(217,185,106,.42),transparent 55%),radial-gradient(90% 120% at 0% 115%,rgba(138,47,58,.6),transparent 60%),linear-gradient(160deg,#7a2230 0%,#5c1622 55%,#3d0e19 100%);color:#f7efdc;padding:58px 18px 46px;text-align:center;border-bottom:1px solid rgba(217,185,106,.55);box-shadow:0 18px 40px -22px rgba(60,16,26,.7)}
+header.hero .hero-om{position:absolute;right:-46px;top:-72px;font-size:300px;line-height:1;color:rgba(217,185,106,.10);pointer-events:none;font-family:Georgia,serif}
+header.hero .om{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;border:1px solid rgba(217,185,106,.65);background:rgba(217,185,106,.14);font-size:30px;color:var(--gold2);letter-spacing:0;box-shadow:0 0 0 6px rgba(217,185,106,.07),0 8px 24px rgba(0,0,0,.25)}
+header.hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,9vw,56px);line-height:1.08;margin:16px 0 0;font-weight:800;color:#fbf3dd;letter-spacing:.01em;text-shadow:0 3px 26px rgba(0,0,0,.35)}
+header.hero h1::after{content:"";display:block;width:58px;height:3px;border-radius:2px;margin:16px auto 0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+header.hero p{margin:14px auto 0;max-width:540px;opacity:.92;font-size:15.5px;line-height:1.65;color:#f3e6c8}
+main{max-width:920px;margin:0 auto;padding:22px 16px 48px}
+.card{background:var(--paper2);border:1px solid rgba(176,138,60,.38);border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(60,30,10,.05),0 18px 42px -20px rgba(90,40,20,.38);margin-bottom:20px}
+h2{font-family:'Playfair Display',serif;color:var(--maroon);margin:0 0 12px;font-size:23px;font-weight:700}
+h2::after{content:"";display:block;width:34px;height:3px;border-radius:2px;margin-top:9px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;margin:14px 0 6px;color:#8a6d3f}
+input[type=date],input[type=time],input[type=text],input[type=number],select{width:100%;padding:13px 14px;border:1px solid #d9c49a;border-radius:12px;background:#fffdf6;font-family:inherit;font-size:16px;color:var(--ink);box-shadow:inset 0 1px 3px rgba(60,30,10,.05)}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,138,60,.22)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.gender{display:flex;gap:8px;flex-wrap:wrap}
+.gender label{margin:0;border:1px solid #d9c49a;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:500;font-size:15px;text-transform:none;letter-spacing:0;background:#fffdf6;box-shadow:0 2px 8px rgba(60,30,10,.05)}
+.gender label:has(input:checked){border-color:var(--maroon);background:#f7ecd2;box-shadow:0 0 0 3px rgba(176,138,60,.2)}
+.gender input{accent-color:var(--maroon)}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)}
+.check input{width:18px;height:18px;accent-color:var(--maroon)}
+.btn{display:inline-block;border:0;border-radius:999px;padding:14px 30px;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.btn-main{background:linear-gradient(160deg,#8a2f3a,#6b1f2a);color:#fbf3dd;margin-top:16px;box-shadow:0 12px 26px -10px rgba(107,31,42,.6)}
+.btn-main:hover{background:linear-gradient(160deg,#9a3641,#7a2230);transform:translateY(-1px)}
+.btn-ghost{background:#fffdf6;color:var(--maroon);border:1.5px solid rgba(107,31,42,.55);border-radius:999px;font-size:15px;padding:10px 20px;margin:6px 6px 0 0;box-shadow:0 2px 8px rgba(60,30,10,.06)}
+.btn-ghost:hover{background:#f7ecd2}
+.hint{font-size:13.5px;color:#6a5a44;margin-top:8px}
+.coords{font-size:14px;color:#4a3a28;margin-top:8px}
+.coords b{color:var(--maroon)}
+.err{background:#fbe9e7;border:1px solid #e0a49e;color:#7a1a14;border-radius:10px;padding:12px;margin-top:12px;display:none}
+.summary{text-align:center;padding:6px 0 2px}
+.summary .big{font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,34px);line-height:1.2;color:var(--maroon);font-weight:700}
+.summary .sub{font-size:15px;color:#6a5a44;margin-top:12px;line-height:1.75}
+.summary .sub-line{display:block}
+.summary::after{content:"";display:block;width:58px;height:3px;border-radius:2px;margin:18px auto 0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.note{background:#fdf3d7;border:1px solid #e3cd8a;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+/* Segmented North/South/East control, like the Satya Jyotish app: a beige
+   track, the selected option a white pill with a soft shadow. */
+.styles{display:flex;gap:0;justify-content:center;background:linear-gradient(180deg,#efe3c6,#e9d9b8);border-radius:999px;padding:5px;margin:16px auto 4px;max-width:520px;box-shadow:inset 0 1px 4px rgba(60,30,10,.14),0 2px 8px rgba(60,30,10,.07)}
+.styles button{flex:1;border:0;background:transparent;color:#6b5a44;border-radius:999px;padding:10px 8px;font-family:'Playfair Display',serif;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.styles button.on{background:#fffdf6;color:var(--maroon);font-weight:700;box-shadow:0 2px 8px rgba(43,33,24,.18)}
+/* Chart chips, like the Satya Jyotish app: beige chips, the selected one
+   a maroon pill with white text. The row scrolls sideways on a phone. */
+.tabbar{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:6px 2px 10px;margin:14px 0 4px;touch-action:pan-x}
+.tabbar button{flex:none;border:1px solid rgba(176,138,60,.35);background:#f1e6cb;color:#4a3a28;border-radius:999px;padding:9px 18px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabbar button.on{background:linear-gradient(160deg,#8a2f3a,#6b1f2a);color:#fbf3dd;font-weight:700;border-color:#6b1f2a;box-shadow:0 6px 16px -6px rgba(107,31,42,.55)}
+.chart-wrap{max-width:720px;margin:8px auto 4px;container-type:inline-size;position:relative;color-scheme:light;background:var(--paper2);border:1px solid rgba(176,138,60,.42);border-radius:24px;padding:18px 14px 14px;box-shadow:0 2px 4px rgba(60,30,10,.05),0 24px 48px -24px rgba(90,40,20,.42)}
+.field-row{display:flex;gap:6px;align-items:stretch}
+.field-row input{flex:1;min-width:0}
+.picker-btn{flex:none;width:46px;border:1px solid #c9b98f;border-radius:9px;background:#f3e7c8;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.picker-btn:disabled{opacity:.45;cursor:default}
+.picker-btn svg{width:22px;height:22px;stroke:#6b1f2a;fill:none;stroke-width:1.8}
+.field-err{display:none;color:#a11a12;font-size:13.5px;font-weight:600;margin-top:5px}
+.field-err.show{display:block}
+input.invalid{border:2px solid #b3261e;background:#fdf0ee}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+input.shake{animation:shake .35s ease}
+@media(max-width:560px){main{padding:10px 6px 40px}#result{padding:10px 6px}}
+.chart{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:manipulation}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
+/* Swipe carousel: one chart per page, snap so it never stops between two charts */
+.carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.carousel::-webkit-scrollbar{display:none}
+.cpage{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;min-width:0}
+.car-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.car-bar button{border:1.5px solid var(--maroon);background:transparent;color:var(--maroon);border-radius:999px;width:40px;height:40px;font-size:24px;line-height:1;cursor:pointer;padding:0}
+.car-bar button:disabled{opacity:.35;cursor:default}
+.car-dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:260px}
+.car-dots button{width:9px;height:9px;border-radius:50%;border:0;background:#c9b98f;padding:0;cursor:pointer}
+.car-dots button.on{background:var(--maroon);transform:scale(1.3)}
+.car-label{text-align:center;font-size:16px;margin-top:12px;color:#4a3a28}
+.car-label b{color:var(--maroon);font-family:'Playfair Display',serif;font-size:17px}
+.tok .picon{position:static;width:2em;height:2em;flex:none}
+.house{position:absolute;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:visible}
+.signnum{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#1f120c;font-size:16px;font-size:4.4cqi;line-height:1;z-index:2;background:none;padding:0}
+.chart-wrap.theme-cream .signnum,.chart-wrap.theme-patrika .signnum,.chart-wrap.theme-white .signnum,.chart-wrap.theme-cream .south .cell .sn,.chart-wrap.theme-patrika .south .cell .sn,.chart-wrap.theme-white .south .cell .sn{color:#1f120c}
+.chart-wrap.theme-cream .asc-tag,.chart-wrap.theme-patrika .asc-tag,.chart-wrap.theme-white .asc-tag{color:#000000}
+.tok{display:inline-block;font-weight:600;line-height:1.25;padding:0 1px;border-radius:3px;white-space:nowrap}
+.tok .vmark{font-size:0.85em;vertical-align:0}
+.c-green{color:var(--green)} .c-grey{color:#3f3a33} .c-red{color:var(--red)} .c-yellow{color:var(--yellow)}
+.tok .deg{color:#1f120c;font-weight:700}
+.asc-tag{font-weight:900;color:#000000;background:none;border:0;padding:0;font-size:20px;font-size:5.6cqi;line-height:1.2;white-space:nowrap;letter-spacing:.02em;opacity:1;text-shadow:none}
+.south .asc-tag{font-size:17px;font-size:4.6cqi}
+.house-label{font-size:2.6cqi;color:#8a6d2f}
+.few .tok{font-size:15px;font-size:4.2cqi}
+.mid .tok{font-size:14px;font-size:3.8cqi}
+.many .tok{font-size:12px;font-size:3.4cqi}
+.plist{display:block;text-align:center;line-height:1.55}
+.plist .sep{color:#a8852a;padding:0 1px;font-weight:600}
+.south{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);width:100%;aspect-ratio:1/1;border:2px solid var(--maroon);background:var(--paper2)}
+.south .cell{border:1px solid #b9a06a;position:relative;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.south .cell .sn{position:absolute;top:3px;left:6px;font-weight:800;color:#1f120c;font-size:15px;font-size:4.2cqi}
+.south .cell .sn2{position:absolute;bottom:3px;right:6px;font-size:2.6cqi;color:#8a6d2f}
+.south .cell.lagna .sn{left:11px;top:7px}
+.south .cell.lagna .sn2{right:10px;bottom:7px}
+.south .cell.lagna{background:var(--lagna,#f6e8c8)}
+.south .cell.lagna::after{content:"";position:absolute;left:0;top:0;width:141%;height:1.5px;background:#b9a06a;transform:rotate(45deg);transform-origin:0 0;opacity:.7}
+.south .centre{grid-column:2/4;grid-row:2/4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #b9a06a;background:#f3e7c8;color:var(--maroon);position:relative}
+.south .centre .om2{font-size:6cqi;color:var(--gold)}
+.south .centre .centre-ganesha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74%;opacity:.11;mix-blend-mode:multiply;pointer-events:none}
+.south .centre div{font-family:'Playfair Display',serif;font-weight:700;font-size:3.6cqi;position:relative;z-index:1}
+.south .tok{font-size:13px;font-size:3.6cqi}
+.south .mid .tok{font-size:12px;font-size:3.2cqi}
+.south .many .tok{font-size:10px;font-size:2.8cqi}
+.crowd .tok{font-size:11px;font-size:3.0cqi}
+.south .tok .picon{width:1.35em;height:1.35em}
+.south .many .tok .picon,.south .crowd .tok .picon{width:1.2em;height:1.2em}
+.south .plist{line-height:16px}
+.south .many .plist,.south .crowd .plist{line-height:15px}
+.south .many .sn2{display:none}
+.crowd .plist{line-height:1.35}
+.dl-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.dl-btn{background:linear-gradient(160deg,#8a2f3a,#6b1f2a);color:#fbf3dd;border:1.5px solid #6b1f2a;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;padding:12px 22px;cursor:pointer;min-height:50px;color-scheme:light;box-shadow:0 10px 22px -10px rgba(107,31,42,.55)}
+.dl-btn:hover{background:linear-gradient(160deg,#9a3641,#7a2230)}
+.opts-details{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+.opts-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;background:var(--paper2);border:1px solid rgba(176,138,60,.5);border-radius:14px;font-weight:700;color:var(--maroon);font-family:'Playfair Display',serif;font-size:17px;list-style:none}
+.opts-details summary::-webkit-details-marker{display:none}
+.opts-details summary::after{content:"\203A";font-size:26px;line-height:1;color:var(--accent);flex:none;transition:transform .2s ease}
+.opts-details[open ] summary::after{transform:rotate(90deg)}
+.legend-details{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+.legend-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;background:var(--paper2);border:1px solid rgba(176,138,60,.5);border-radius:14px;font-weight:700;color:var(--maroon);font-family:'Playfair Display',serif;font-size:17px;list-style:none}
+.legend-details summary::-webkit-details-marker{display:none}
+.legend-details summary::after{content:"\203A";font-size:26px;line-height:1;color:var(--accent);flex:none;transition:transform .2s ease}
+.legend-details[open ] summary::after{transform:rotate(90deg)}
+.opts{display:flex;flex-direction:column;gap:10px;align-items:center;margin:12px 0 4px}
+.opts .opt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.opts .opt-label{font-size:13px;font-weight:700;color:#4a3a28;min-width:92px;text-align:right}
+.opts .opt-row button{border:1.5px solid var(--maroon);background:transparent;color:var(--maroon);border-radius:999px;padding:6px 14px;font-family:inherit;font-size:14px;cursor:pointer}
+.opts .opt-row button.on{background:var(--maroon);color:#f7efdc}
+.opts .opt-row button.act{background:var(--maroon);color:#f7efdc;font-weight:700}
+@media(max-width:560px){.opts .opt-label{min-width:0;text-align:left;width:100%}.opts .opt-row{justify-content:flex-start;width:100%}}
+.pglyph{font-size:1.25em;line-height:1}
+.picon{flex:none}
+.sign-glyph{font-size:4.4cqi}
+.legend{font-size:15px;line-height:1.45}
+.legend h3{font-family:'Playfair Display',serif;color:var(--maroon);font-size:17px;margin:14px 0 6px}
+.legend h3:first-child{margin-top:0}
+.legend-list{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:7px}
+.legend-list li{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start}
+.legend-list .dot{width:12px;height:12px;border-radius:50%;margin-top:4px}
+.legend-list .sym{font-weight:800;color:var(--maroon);text-align:center;font-size:15px;line-height:1.45}
+.legend-list .txt b{color:var(--ink)}
+#tableCard{margin-top:28px}
+#tableCard h2{font-size:26px;padding-top:4px}
+#tableCard .twrap,#chalitCard .twrap{border:1px solid rgba(176,138,60,.4);border-radius:14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:0 10px 26px -14px rgba(90,40,20,.35)}
+.twrap{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch}
+table{width:max-content;min-width:100%;table-layout:auto;border-collapse:collapse;font-size:15px;margin-top:0}
+thead th{background:linear-gradient(180deg,#7a2230,#6b1f2a);color:#fbf3dd;padding:12px 16px;letter-spacing:.03em}
+tbody tr:nth-child(even){background:#f6ecd2}
+tbody tr:nth-child(odd){background:#fffaf0}
+tbody tr{border-bottom:2px solid #b9a06a}
+tbody td{border-bottom:1px solid #cbb98a;white-space:normal}
+th,td{border-bottom:1px solid #e5d9b8;border-left:1px solid #cbb98a;padding:12px 16px;text-align:left;vertical-align:top;word-break:normal;overflow-wrap:normal;white-space:nowrap}
+td:nth-child(1),td:nth-child(2),td:nth-child(3){white-space:nowrap}
+th:first-child,td:first-child{border-left:0}
+thead th{border-left-color:#a98d5f;white-space:nowrap}
+td .state-line{display:block}
+th{color:var(--maroon);font-family:'Playfair Display',serif;font-size:15px}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+/* Tables are roomy on every width: full labels, comfortable padding, and
+   they scroll sideways by swiping when wider than the screen. Never
+   crammed to fit one page, never shrunk, never mid-word breaks, no cards. */
+.form-bar-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.form-bar-row .fb-text{font-weight:600;color:var(--maroon);font-size:15px}
+.form-bar-row .fb-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.dl-row .dl-btn{flex:1 1 150px}}
+#chalitCard{margin-top:16px}
+.pred-why{margin:10px 0 0;border-top:1px solid rgba(176,138,60,.35);padding-top:8px}
+.pred-why summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;cursor:pointer;background:transparent;border:1px solid rgba(176,138,60,.4);border-radius:12px;font-weight:700;color:var(--maroon);font-family:'Playfair Display',serif;font-size:15.5px;list-style:none}
+.pred-why summary::-webkit-details-marker{display:none}
+.pred-why summary::after{content:"\203A";font-size:22px;line-height:1;color:var(--accent);flex:none;transition:transform .2s ease}
+.pred-why[open ] summary::after{transform:rotate(90deg)}
+.pred-why .marr-reasons{margin:8px 0 0}
+body.dark .pred-why summary{color:#e8b96a}
+.marr-note{background:#fdf3d7;border:1px solid #e3cd8a;border-radius:10px;padding:10px 12px;font-size:14.5px}
+.marr-list{display:grid;gap:12px;margin-top:12px}
+.marr-win{border:1px solid rgba(176,138,60,.4);border-radius:14px;padding:16px;background:#fffdf6}
+.marr-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.marr-range{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--maroon)}
+.marr-badge{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:#fbf3dd;white-space:nowrap}
+.marr-strong .marr-badge{background:#1e7a3c}
+.marr-moderate .marr-badge{background:#9a7b00}
+.marr-weak .marr-badge{background:#6b6b66}
+.marr-unclear .marr-badge{background:#6b6b66}
+.any-topic{border:1px solid var(--line,#d8d2c4);border-radius:14px;padding:16px 18px;margin:0 0 22px;background:var(--paper2,#f7f3ea)}
+.any-topic h3{margin:0 0 6px;font-size:19px;color:var(--maroon)}
+.any-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.any-row select,.any-row input{flex:1 1 160px;min-width:0;padding:10px 12px;font-size:15px;border:1px solid var(--line,#c9c2b0);border-radius:10px;background:var(--bg,#fff);color:inherit;touch-action:manipulation}
+.any-row button{flex:0 0 auto;padding:10px 22px;font-size:15px;font-weight:700;border:0;border-radius:10px;background:linear-gradient(160deg,#8a2f3a,#6b1f2a);color:#fbf3dd;cursor:pointer;touch-action:manipulation}
+.any-row button:active{transform:scale(.97)}
+@media (max-width:480px){.any-row select,.any-row input{flex-basis:100%}.any-row button{width:100%}}
+.dasha-table{width:100%;border-collapse:collapse;font-size:13px}
+.dasha-table th,.dasha-table td{border-bottom:1px solid var(--line,#d8d2c4);padding:5px 6px;text-align:left;white-space:nowrap}
+.dasha-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.dasha-now{background:rgba(180,140,20,.22);font-weight:700}
+/* Birth details: roomy stacked rows. The old two-column table
+   squeezed the labels so "Lagna nakshatra" and "Rashi (Moon sign)"
+   wrapped and the values sat tight against the divider. Each label
+   now sits on its own line above its value, with generous row
+   height, at every width, in light and dark mode. */
+.bd-list{display:grid}
+.bd-row{padding:13px 4px 12px;border-bottom:1px dotted var(--line,#d8d2c4)}
+.bd-row:last-child{border-bottom:0}
+.bd-label{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.62;margin-bottom:4px}
+.bd-value{font-size:17.5px;font-weight:700;line-height:1.4}
+.pred-sec .twrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.dasha-curmd{background:rgba(180,140,20,.08)}
+/* Dasha timetable: one nested fold, no separate tables. Each
+   Mahadasha fold holds its Antardashas, each Antardasha fold holds
+   its Pratyantar dashas. The current period opens by itself. */
+.dasha-nest{display:grid;gap:10px}
+.dasha-md{border:1px solid rgba(176,138,60,.4);border-radius:12px;background:#fffdf6;overflow:hidden}
+.dasha-md>summary,.dasha-ad>summary{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;cursor:pointer;padding:13px 14px;list-style-position:inside}
+.dasha-md-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--maroon)}
+.dasha-md-dates{font-size:13.5px;font-weight:600;opacity:.75}
+.dasha-ad{margin:0 10px 10px;border:1px solid var(--line,#d8d2c4);border-radius:10px;background:rgba(247,243,234,.65)}
+.dasha-ad>summary{padding:11px 12px}
+.dasha-ad-name{font-size:15.5px;font-weight:700}
+.dasha-ad-dates{font-size:13px;font-weight:600;opacity:.75}
+.dasha-ad .twrap{margin:0 10px 10px}
+body.dark .dasha-md{background:#2a211a;border-color:rgba(217,185,106,.25)}
+body.dark .dasha-md-name{color:#e8b96a}
+body.dark .dasha-ad{background:rgba(0,0,0,.18)}
+.dasha-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:#1e7a3c;color:#fff;vertical-align:1px}
+/* ---- app screens + bottom nav (Build 2026-11-17h) ---- */
+.screen{display:none}
+body.has-chart .screen.active{display:block}
+body.has-chart main{padding-bottom:112px}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;background:#fffdf6;border-top:1px solid rgba(176,138,60,.5);box-shadow:0 -8px 24px -12px rgba(90,40,20,.35);padding:6px 8px calc(8px + env(safe-area-inset-bottom));touch-action:none}
+#bottomNav .nav-inner{max-width:920px;margin:0 auto;display:flex}
+#bottomNav button{flex:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;font-size:12px;font-weight:700;line-height:1.2;color:#5b4636;opacity:.55;touch-action:manipulation}
+#bottomNav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bottomNav button.on{opacity:1;color:#8a2f3a}
+body.has-chart #bottomNav{display:block}
+body.dark #bottomNav{background:#241c15;border-top-color:rgba(217,185,106,.3)}
+body.dark #bottomNav button{color:#e9d9c2}
+body.dark #bottomNav button.on{color:#e8b96a}
+.pred-sec{margin-top:18px}
+.pred-sec h3{font-family:'Playfair Display',serif;font-size:21px;color:var(--maroon);margin:0 0 10px}
+.pred-item{border:1px solid rgba(176,138,60,.4);border-radius:14px;padding:14px 16px;background:#fffdf6;margin-bottom:12px}
+.pred-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pred-label{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--maroon)}
+.pred-text{font-size:15.5px;line-height:1.6;margin-top:8px}
+body.dark .pred-item{background:#2a211a;border-color:rgba(217,185,106,.25)}
+body.dark .pred-sec h3{color:#e8b96a}
+body.dark .pred-label{color:#e8b96a}
+/* Premium prediction icons: one consistent line-icon style everywhere.
+   Fixed-size chips, flex-shrink 0, so icons never shift the layout,
+   never overlap text, and render the same in light and dark mode. */
+.card-head{display:flex;align-items:center;gap:12px}
+.card-head h2{margin:0}
+.card-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7a1f2b,#a8323f);color:#f6d98a;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(122,31,43,.35)}
+.card-ic svg{width:22px;height:22px}
+.pred-sec h3{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.pred-sec h3>span:last-child{flex:1 1 auto;min-width:0}
+.pred-sec-ic{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:rgba(176,138,60,.16);border:1px solid rgba(176,138,60,.4);color:var(--maroon);display:flex;align-items:center;justify-content:center}
+.pred-sec-ic svg{width:20px;height:20px}
+.pred-head{justify-content:flex-start;flex-wrap:nowrap}
+.pred-label{flex:1 1 auto;min-width:0}
+.pred-ic{flex:0 0 auto;width:22px;height:22px;color:var(--maroon);display:flex;align-items:center}
+.pred-ic svg{width:22px;height:22px}
+.marr-head{justify-content:flex-start;flex-wrap:nowrap}
+.marr-range{flex:1 1 auto;min-width:0}
+.marr-ic{flex:0 0 auto;width:22px;height:22px;color:var(--maroon);display:flex;align-items:center}
+.marr-ic svg{width:22px;height:22px}
+body.dark .pred-sec-ic{color:#e8b96a;background:rgba(217,185,106,.14);border-color:rgba(217,185,106,.3)}
+body.dark .pred-ic,body.dark .marr-ic{color:#e8b96a}
+.marr-age{font-size:14px;color:#6a5a44;margin-top:6px}
+.marr-dasha{font-size:15.5px;font-weight:700;margin-top:8px}
+.marr-reasons{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.6}
+body.dark .marr-note{background:#3a2c1e;border-color:#8a6d3f}
+body.dark .marr-win{background:#2a211a;border-color:rgba(217,185,106,.25)}
+body.dark .marr-range{color:#e8b96a}
+body.dark .marr-age{color:#c9b894}
+#chalitCard tr.moved{background:#fbe9e7}
+#chalitCard tr.moved td{font-weight:600}
+.moved-tag{display:inline-block;background:#6b1f2a;color:#f7efdc;border-radius:999px;font-size:11px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.signnum,.south .cell .sn{font-family:Georgia,'Times New Roman',serif;font-variant-emoji:text}
+.south .cell.lagna .asc-tag{position:relative;z-index:2;background:var(--lagna,#f6e8c8);padding:0 3px}
+.type-text{margin-top:6px}
+.adv{margin-top:12px;border:1px solid #c9b98f;border-radius:10px;padding:10px 12px;background:#fffdf6}
+.adv summary{cursor:pointer;font-weight:700;color:var(--maroon);font-family:'Playfair Display',serif;font-size:16px}
+.pob-wrap{position:relative}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fffdf6;border:1px solid #c9b98f;border-radius:10px;box-shadow:0 6px 18px rgba(43,33,24,.18);overflow:hidden;margin-top:4px}
+.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5d9b8;padding:10px 12px;font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.sugg .searching{padding:8px 12px;font-size:13px;color:#8a7a5f;font-style:italic}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover{background:#f3e7c8}
+footer{text-align:center;color:#8a7a5f;font-size:13px;padding:22px 16px 28px;border-top:1px solid rgba(176,138,60,.3)}
+footer a{color:var(--maroon)}
+body{overflow-x:clip}
+img,svg{max-width:100%}
+/* ---------- dark mode: whole page, chart included ---------- */
+body.dark{background-color:#171009;background-image:radial-gradient(760px 340px at 50% -110px,rgba(217,185,106,.12),transparent 70%);color:#f3e9d2}
+body.dark{--paper:#171009;--paper2:#251a12;--ink:#f3e9d2;--maroon:#d9a05b;--maroon2:#d9a05b;--gold:#d9b96a;--gold2:#d9b96a;--line:#4a3a28;--green:#4ade80;--grey:#b0a89c;--red:#f87171;--yellow:#facc15}
+body.dark .topbar{background:rgba(36,26,18,.9);border-bottom-color:rgba(217,185,106,.25);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+body.dark .brand-name{color:#e8b96a}
+body.dark .seg{background:#3a2c1e}
+body.dark .seg.mode{background:transparent;border-color:rgba(217,185,106,.5)}
+body.dark .seg button{color:#c9b894}
+body.dark .seg button.on{background:#f7efdc;color:#6b1f2a}
+body.dark header.hero{background:radial-gradient(120% 150% at 88% -20%,rgba(217,185,106,.20),transparent 55%),radial-gradient(90% 120% at 0% 115%,rgba(138,47,58,.35),transparent 60%),linear-gradient(160deg,#4a121d 0%,#2a0a12 55%,#1c070d 100%);border-bottom-color:rgba(217,185,106,.35)}
+body.dark .card{background:#251a12;border-color:rgba(217,185,106,.22);box-shadow:0 1px 2px rgba(0,0,0,.3),0 18px 42px -20px rgba(0,0,0,.6)}
+body.dark .chart-wrap{background:#251a12;border-color:rgba(217,185,106,.25);box-shadow:0 2px 4px rgba(0,0,0,.3),0 24px 48px -24px rgba(0,0,0,.6)}
+body.dark h2,body.dark .summary .big,body.dark .fb-text{color:#e8b96a}
+body.dark label{color:#d9c9a8}
+body.dark input,body.dark select{background:#2e241a;color:#f3e9d2;border-color:#6b5a44}
+body.dark .hint,body.dark .coords{color:#b0a184}
+body.dark .summary .sub{color:#c9b894}
+body.dark .note{background:#3a2c1e;border-color:#8a6d3f;color:#f3e9d2}
+body.dark .adv{background:#2a211a;border-color:#6b5a44}
+body.dark .sugg{background:#2e241a;border-color:#6b5a44}
+body.dark .sugg button{color:#f3e9d2;border-bottom-color:#4a3a28}
+body.dark .sugg button:hover{background:#3a2c1e}
+body.dark .sugg .searching{color:#a89878}
+body.dark .picker-btn{background:#3a2c1e;border-color:#6b5a44}
+body.dark .picker-btn svg{stroke:#d9b96a}
+body.dark .btn-ghost{background:#2e241a;border-color:rgba(217,185,106,.55);color:#e8b96a}
+body.dark .btn-ghost:hover{background:#3a2c1e}
+body.dark .gender label{background:#2e241a;border-color:#6b5a44;color:#f3e9d2}
+body.dark .gender label:has(input:checked){border-color:#d9b96a;background:#3a2c1e}
+body.dark .btn-main{background:#8a2f3a;color:#f7efdc}
+body.dark .styles{background:#3a2c1e}
+body.dark .styles button{color:#c9b894}
+body.dark .styles button.on{background:#f7efdc;color:#6b1f2a}
+body.dark .opts .opt-row button.on,body.dark .opts .opt-row button.act{background:#8a2f3a;color:#f7efdc}
+body.dark .tabbar button{background:#3a2c1e;color:#e8dcc4}
+body.dark .tabbar button.on{background:#8a2f3a;color:#f7efdc}
+body.dark .opts .opt-row button{color:#e8b96a;border-color:#e8b96a}
+body.dark .opts .opt-label{color:#d9c9a8}
+body.dark thead th{background:linear-gradient(180deg,#571824,#4a1420);color:#fbf3dd}
+body.dark tbody tr:nth-child(even){background:#332619}
+body.dark tbody tr:nth-child(odd){background:#2a211a}
+body.dark tbody tr{border-bottom-color:#6b5a44}
+body.dark th,body.dark td{border-bottom-color:#4a3a28;border-left-color:#4a3a28}
+body.dark #tableCard{border-top-color:#8a2f3a}
+body.dark .field-err{color:#ff9d94}
+body.dark input.invalid{border-color:#f87171;background:#3a1f1a}
+body.dark #chalitCard tr.moved{background:#4a2620}
+body.dark .car-bar button{color:#e8b96a;border-color:#e8b96a}
+body.dark .car-dots button{background:#6b5a44}
+body.dark .car-dots button.on{background:#d9b96a}
+body.dark .car-label{color:#c9b894}
+body.dark .car-label b{color:#e8b96a}
+body.dark footer{color:#a89878}
+body.dark .chart-wrap.theme-cream{--paper:#241a12;--paper2:#2e2115;--ink:#f3e9d2;--maroon:#d9a05b;--maroon2:#d9a05b;--gold:#d9b96a;--gold2:#d9b96a;--line:#8a6d3f;--lagna:#3a2a18}
+body.dark .chart-wrap.theme-patrika{--paper:#241a10;--paper2:#2e2214;--ink:#f3e9d2;--maroon:#d9a05b;--maroon2:#d9a05b;--gold:#d9b96a;--gold2:#d9b96a;--line:#8a6d3f;--lagna:#3a2a18}
+body.dark .chart-wrap.theme-white{--paper:#222222;--paper2:#2b2b2b;--ink:#f5f5f5;--maroon:#d0d0d0;--maroon2:#d0d0d0;--gold:#d9b96a;--gold2:#d9b96a;--line:#777777;--lagna:#333333}
+body.dark .chart-wrap .signnum,body.dark .chart-wrap .south .cell .sn{color:#f3e9d2}
+body.dark .chart-wrap .asc-tag{color:#ffe9b0}
+body.dark .tok .deg{color:#f3e9d2}
+body.dark .house-label,body.dark .south .cell .sn2{color:#d9b96a}
+body.dark .south .cell.lagna::after{background:#8a6d3f}
+</style>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body id="top" data-page="predictions">
+<script>try{if(localStorage.getItem("kundli-mode-v1")==="dark")document.body.classList.add("dark");}catch(e){}</script>
+<nav class="topbar" aria-label="Site controls">
+<div class="topbar-inner">
+<a class="brand" href="index.html"><span class="brand-om">ॐ</span><span class="brand-name" data-i18n="title">Janma Kundli</span></a>
+<div class="top-controls">
+<div class="seg" id="langSwitch" role="group" aria-label="Language">
+<button type="button" data-lang="en" class="on" title="English">EN</button>
+<button type="button" data-lang="hi" title="हिन्दी">हिं</button>
+<button type="button" data-lang="bn" title="বাংলা">বাং</button>
+</div>
+<div class="seg mode" id="modeSwitch" role="group" aria-label="Light or dark">
+<button type="button" data-pagemode="light" class="on" aria-label="Light mode">☀︎<span class="vh" data-i18n="light">Light</span></button>
+<button type="button" data-pagemode="dark" aria-label="Dark mode">☾︎<span class="vh" data-i18n="dark">Dark</span></button>
+</div>
+</div>
+</div>
+</nav>
+<nav class="sitenav" aria-label="Sections">
+<div class="sitenav-inner">
+<a href="index.html" data-page="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><path d="M12 8 16 12 12 16 8 12Z"/></svg><span data-i18n="navChart">Chart</span></a>
+<a href="predictions.html" data-page="predictions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.3 9.2 20.5 9.7 16 13.8 17.3 20 12 16.9 6.7 20 8 13.8 3.5 9.7 9.7 9.2Z"/></svg><span data-i18n="navPred">Predictions</span></a>
+<a href="dasha.html" data-page="dasha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></svg><span data-i18n="navDasha">Dasha</span></a>
+<a href="details.html" data-page="details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17.5" r="1.2"/></svg><span data-i18n="navDetails">Details</span></a>
+<a href="today.html" data-page="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span data-i18n="navToday">Today</span></a>
+<a href="transits.html" data-page="transits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span data-i18n="navTransits">Transits</span></a>
+<a href="prashna.html" data-page="prashna"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.9.4-1.1 1-1.1 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span data-i18n="navPrashna">Prashna</span></a>
+<a href="tools.html" data-page="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L4 16.4V20h3.6l4.9-4.9a4 4 0 0 0 5-5.6L14.5 12l-2-2Z"/></svg><span data-i18n="navTools">Tools</span></a>
+<a href="report.html" data-page="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><span data-i18n="navReport">Report</span></a>
+</div>
+</nav>
+<main>
+<div class="birth-hidden" aria-hidden="true">
+<input id="dob" type="text" value="12-10-2004">
+<input id="dobNative" type="date" value="2004-10-12">
+<div class="field-err" id="dobErr"></div>
+<input id="tob" type="text" value="13:22">
+<input id="tobNative" type="time" value="13:22">
+<div class="field-err" id="tobErr"></div>
+<input id="unknown" type="checkbox">
+<input id="pob" type="text" value="Rampurhat, West Bengal, India">
+<div id="pobList" class="sugg" hidden></div>
+<button id="findPlace" type="button">Find place</button>
+<div class="coords" id="coords"></div>
+<input id="lat" type="number" value="24.1763">
+<input id="lon" type="number" value="87.786">
+<input id="tzname" type="text" value="Asia/Kolkata">
+<input id="tzoff" type="number" value="5.5">
+<div class="gender" id="gender"><label><input type="radio" name="gender" value="Male" checked> Male</label><label><input type="radio" name="gender" value="Female"> Female</label><label><input type="radio" name="gender" value="Other"> Other</label></div>
+<div class="err" id="err"></div>
+<div id="formCard"></div><div id="formBar" style="display:none"><span id="formBarText"></span><button id="editDetails" type="button">Edit</button><button id="newChart" type="button">New</button></div>
+<div id="timeNote"></div>
+</div>
+
+<div class="page-head"><div class="page-kicker">Your chart</div><h1>Predictions from your chart</h1><p>Readings from your birth chart, grouped by life area.</p></div>
+
+<div id="anyTopicBox"></div>
+
+<section class="card" id="predictionsCard" style="display:none"><p class="hint" id="predDisclaimer"></p><div id="predictionsBody"></div><div id="askBox"></div></section>
+
+<section class="card" id="marriageCard" style="display:none">
+<div class="card-head"><span class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="13.5" r="5.5"/><circle cx="15.5" cy="11" r="5.5"/><path d="M12 3.5 13.4 5 12 6.5 10.6 5Z"/></svg></span><h2 data-i18n="marrTitle">Marriage timing</h2></div>
+<div id="marriageBody"></div>
+</section>
+
+<div class="no-chart" style="display:none"><p>No chart is cast yet. Cast your chart from your birth details, then come back here.</p><a class="btn btn-main" href="index.html">Cast your chart</a></div>
+</main>
+
+<nav id="bottomNav" aria-label="Sections">
+<div class="nav-inner">
+<a href="index.html" data-page="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><path d="M12 8 16 12 12 16 8 12Z"/></svg><span data-i18n="navChart">Chart</span></a>
+<a href="predictions.html" data-page="predictions" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.3 9.2 20.5 9.7 16 13.8 17.3 20 12 16.9 6.7 20 8 13.8 3.5 9.7 9.7 9.2Z"/></svg><span data-i18n="navPred">Predictions</span></a>
+<a href="dasha.html" data-page="dasha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></svg><span data-i18n="navDasha">Dasha</span></a>
+<a href="details.html" data-page="details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17.5" r="1.2"/></svg><span data-i18n="navDetails">Details</span></a>
+<a href="today.html" data-page="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span data-i18n="navToday">Today</span></a>
+<button type="button" id="menuBtn" aria-label="All sections"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-i18n="navMore">More</span></button>
+</div>
+</nav>
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-label="All sections">
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet">
+<button class="sheet-close" id="sheetClose" type="button" aria-label="Close menu">&times;</button>
+<h2 data-i18n="navAll">All sections</h2>
+<div class="sheet-group" data-i18n="navCore">Your chart</div>
+<a href="index.html" data-page="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><path d="M12 8 16 12 12 16 8 12Z"/></svg><span data-i18n="navChart">Chart</span></a>
+<a href="predictions.html" data-page="predictions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.3 9.2 20.5 9.7 16 13.8 17.3 20 12 16.9 6.7 20 8 13.8 3.5 9.7 9.7 9.2Z"/></svg><span data-i18n="navPred">Predictions</span></a>
+<a href="dasha.html" data-page="dasha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></svg><span data-i18n="navDasha">Dasha</span></a>
+<a href="details.html" data-page="details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17.5" r="1.2"/></svg><span data-i18n="navDetails">Details</span></a>
+<a href="remedies.html" data-page="remedies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c1.8 2 2.5 4.3 2.5 6.5 0 2.5-1.1 4.5-2.5 4.5S9.5 13.5 9.5 11c0-2.2.7-4.5 2.5-6.5Z"/></svg><span data-i18n="navRemedies">Remedies</span></a>
+<a href="today.html" data-page="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span data-i18n="navToday">Today</span></a>
+<div class="sheet-group" data-i18n="navToolsGroup">Timing and tools</div>
+<a href="transits.html" data-page="transits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span data-i18n="navTransits">Transits</span></a>
+<a href="prashna.html" data-page="prashna"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.9.4-1.1 1-1.1 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span data-i18n="navPrashna">Prashna</span></a>
+<a href="tools.html" data-page="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L4 16.4V20h3.6l4.9-4.9a4 4 0 0 0 5-5.6L14.5 12l-2-2Z"/></svg><span data-i18n="navTools">Tools</span></a>
+<a href="report.html" data-page="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><span data-i18n="navReport">Report</span></a>
+</div>
+</div>
+<footer><span data-i18n="footer">Calculated in your browser with Astronomy Engine and the Lahiri ayanamsa. No birth details are sent or stored. No readings or predictions on this page.</span> &middot; Build 2026-11-28f</footer>
+<script src="strings-16k.js"></script>
+<script src="predict-icons.js"></script>
+<script src="app-16g.js"></script>
+<script src="varga-16g.js"></script>
+<script src="predict-full.js"></script>
+<script src="predict-16m.js"></script>
+<script src="predict-family.js"></script>
+<script src="predict-person.js"></script>
+<script src="predict-health-career.js"></script>
+<script src="predict-romance.js"></script>
+<script src="strings-foreign.js"></script>
+<script src="predict-foreign-legal.js"></script>
+<script src="predict-money-isht.js"></script>
+<script src="predict-more.js"></script>
+<script src="predict-any.js"></script>
+<script src="predict-more2.js"></script>
+<script src="predict-transit-prashna.js"></script>
+<script src="predict-today.js"></script>
+<script src="predict-year.js"></script>
+<script src="predict-dasha2.js"></script>
+<script src="predict-strength.js"></script>
+<script src="predict-match.js"></script>
+<script src="predict-extra1.js"></script>
+<script src="predict-extra2.js"></script>
+<script src="predict-extra3.js"></script>
+<script src="predict-all.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

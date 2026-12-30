@@ -1,0 +1,248 @@
+/* site.css: Build 2026-11-20c design system.
+   Loaded AFTER the inline styles in every page, so these rules win
+   at equal specificity. One theme everywhere: every page uses the
+   same maroon brand accent, light and dark, so the site reads as
+   one site. The per-page accents are gone. Chart paper themes
+   (cream/patrika/white) are separate and unchanged.
+   No em dashes anywhere in this file. */
+:root{--accent:#6b1f2a;--accent2:#8a2f3a;--accent-soft:rgba(107,31,42,.12);--accent-ink:#fbf3dd}
+/* Dark mode accent: lighter and desaturated, so it stays readable
+   on the dark paper and never turns pink. */
+body.dark{--accent:#d9a05b;--accent2:#e8b96a;--accent-soft:rgba(217,160,91,.16)}
+
+/* ---------- accent applied to the elements that carry identity ---------- */
+h2,.card-head h2{color:var(--accent)}
+.pred-sec h3{color:var(--accent)}
+.pred-label{color:var(--accent)}
+.dasha-md-name{color:var(--accent)}
+.marr-range{color:var(--accent)}
+.card-ic{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink)}
+.pred-sec-ic{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.pred-ic,.marr-ic{color:var(--accent)}
+.btn-main{background:linear-gradient(160deg,var(--accent2),var(--accent))}
+.btn-main:hover{background:linear-gradient(160deg,var(--accent),var(--accent))}
+.dl-btn{background:linear-gradient(160deg,var(--accent2),var(--accent));border-color:var(--accent);color:var(--accent-ink)}
+.dl-btn:hover{background:linear-gradient(160deg,var(--accent),var(--accent))}
+thead th{background:linear-gradient(180deg,var(--accent2),var(--accent))}
+.tabbar button.on{background:linear-gradient(160deg,var(--accent2),var(--accent));border-color:var(--accent)}
+.styles button.on{color:var(--accent)}
+.seg button.on{color:var(--accent)}
+footer a{color:var(--accent)}
+a{color:var(--accent)}
+.pred-why summary{color:var(--accent)}
+.opts-details summary,.legend-details summary{color:var(--accent)}
+.adv summary{color:var(--accent)}
+/* Dark mode: headings and icons use the gold page accent, so icons
+   are clear and recognisable in both modes. The old pink (#e8b4a4)
+   was removed 28 Nov 2026 (Build 2026-11-28f): it coloured every
+   heading, label, icon and button, so the page had one flat accent
+   and no hierarchy. */
+body.dark h2,body.dark .summary .big,body.dark .fb-text{color:var(--accent)}
+body.dark .pred-sec h3{color:var(--accent)}
+body.dark .pred-label{color:var(--accent)}
+body.dark .marr-range{color:var(--accent)}
+body.dark .dasha-md-name{color:var(--accent)}
+body.dark .pred-sec-ic{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+body.dark .pred-ic,body.dark .marr-ic{color:var(--accent)}
+body.dark .pred-why summary{color:var(--accent)}
+body.dark .brand-name{color:var(--accent)}
+body.dark .styles button.on{color:#6b1f2a}
+body.dark .seg button.on{color:#6b1f2a}
+
+/* ---------- slim hero once a chart is cast ---------- */
+body.has-chart header.hero{padding:12px 16px;text-align:left}
+body.has-chart header.hero .hero-om,body.has-chart header.hero .om,body.has-chart header.hero p{display:none}
+body.has-chart header.hero h1{font-size:22px;margin:0;text-align:left}
+body.has-chart header.hero h1::after{display:none}
+@media(max-width:700px){
+ body.has-chart header.hero{padding:10px 14px}
+ body.has-chart header.hero h1{font-size:20px}
+}
+
+/* ---------- compact action buttons: one small row, never giant ---------- */
+.dl-row{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+.dl-row .dl-btn{flex:0 0 auto;width:auto;min-height:44px;padding:10px 16px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.dl-row .dl-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- planets and chalit tables: real compact swipe tables ---------- */
+#tableCard .twrap,#chalitCard .twrap{overflow-x:auto;overflow-y:hidden}
+#tableCard table,#chalitCard table{font-size:13.5px;min-width:640px}
+#tableCard th,#tableCard td,#chalitCard th,#chalitCard td{padding:8px 10px;white-space:nowrap}
+#tableCard td:nth-child(6){white-space:normal;min-width:110px}
+#tableCard thead th,#chalitCard thead th{position:sticky;top:0;z-index:3}
+#tableCard thead th:first-child,#chalitCard thead th:first-child{left:0;z-index:4}
+#tableCard tbody td:first-child,#chalitCard tbody td:first-child{position:sticky;left:0;z-index:2}
+#tableCard tbody tr:nth-child(even) td:first-child{background:#f6ecd2}
+#tableCard tbody tr:nth-child(odd) td:first-child{background:#fffaf0}
+#chalitCard tbody tr:nth-child(even) td:first-child{background:#f6ecd2}
+#chalitCard tbody tr:nth-child(odd) td:first-child{background:#fffaf0}
+#chalitCard tbody tr.moved td:first-child{background:#fbe9e7}
+body.dark #tableCard tbody tr:nth-child(even) td:first-child{background:#332619}
+body.dark #tableCard tbody tr:nth-child(odd) td:first-child{background:#2a211a}
+body.dark #chalitCard tbody tr:nth-child(even) td:first-child{background:#332619}
+body.dark #chalitCard tbody tr:nth-child(odd) td:first-child{background:#2a211a}
+body.dark #chalitCard tbody tr.moved td:first-child{background:#4a2620}
+.table-hint{font-size:12.5px;color:#6a5a44;text-align:right;margin-top:6px}
+body.dark .table-hint{color:#b0a184}
+
+/* ---------- page header (every page except the chart landing) ---------- */
+.page-head{margin:6px 0 18px}
+.page-head h1{font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 8px;color:var(--accent);font-weight:800}
+.page-head h1::after{content:"";display:block;width:44px;height:3px;border-radius:2px;margin-top:10px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.page-head p{margin:0;font-size:15px;color:#6a5a44;line-height:1.6;max-width:640px}
+body.dark .page-head p{color:#c9b894}
+.page-head .page-kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+
+/* ---------- life-area group headings on the Predictions page ---------- */
+.pred-area{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;color:var(--accent);margin:26px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--accent-soft)}
+.pred-area:first-child{margin-top:0}
+.pred-area-sub{font-size:14px;color:#6a5a44;margin:0 0 6px}
+body.dark .pred-area-sub{color:#c9b894}
+
+/* ---------- site navigation: desktop bar, phone bottom nav, menu sheet ---------- */
+.sitenav{display:none;background:var(--paper2);border-bottom:1px solid rgba(176,138,60,.35)}
+.sitenav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+.sitenav a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 13px;font-size:14.5px;font-weight:700;color:#5b4636;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.sitenav a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sitenav a:hover{color:var(--accent)}
+.sitenav a.on{color:var(--accent);border-bottom-color:var(--accent)}
+body.dark .sitenav{background:#241c15;border-bottom-color:rgba(217,185,106,.25)}
+body.dark .sitenav a{color:#e9d9c2}
+body.dark .sitenav a:hover,body.dark .sitenav a.on{color:var(--accent)}
+@media(min-width:701px){.sitenav{display:block}}
+main{padding-bottom:120px}
+#bottomNav{display:block}
+/* Desktop has the top nav, so the bottom nav is phone only. The
+   body.has-chart selector matches the inline rule that shows it,
+   and this file loads later, so it wins at equal specificity. */
+@media(min-width:701px){
+ #bottomNav{display:none}
+ body.has-chart #bottomNav{display:none}
+ main{padding-bottom:48px}
+ body.has-chart main{padding-bottom:48px}
+}
+#bottomNav a,#bottomNav button{flex:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;font-size:12px;font-weight:700;line-height:1.2;color:#5b4636;opacity:.55;touch-action:manipulation;text-decoration:none}
+#bottomNav a svg,#bottomNav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bottomNav a.on,#bottomNav button.on{opacity:1;color:var(--accent)}
+body.dark #bottomNav a,body.dark #bottomNav button{color:#e9d9c2}
+body.dark #bottomNav a.on,body.dark #bottomNav button.on{color:var(--accent)}
+@media(max-width:700px){
+ #bottomNav a,#bottomNav button{min-height:58px;padding:9px 2px 7px;font-size:13px;gap:4px}
+ #bottomNav a svg,#bottomNav button svg{width:27px;height:27px}
+}
+.menu-sheet{position:fixed;inset:0;z-index:80;display:none}
+.menu-sheet.open{display:block}
+.menu-sheet .sheet-bg{position:absolute;inset:0;background:rgba(20,12,6,.55)}
+.menu-sheet .sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--paper2);border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);max-height:82vh;overflow-y:auto}
+.menu-sheet .sheet h2{font-size:20px;margin-bottom:4px}
+.menu-sheet .sheet-close{position:absolute;top:12px;right:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;width:38px;height:38px;font-size:20px;line-height:1;cursor:pointer}
+.menu-sheet .sheet-group{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin:16px 0 6px}
+.menu-sheet .sheet a{display:flex;align-items:center;gap:10px;padding:12px 8px;font-size:16px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(176,138,60,.25)}
+.menu-sheet .sheet a svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.menu-sheet .sheet a.on{color:var(--accent)}
+body.dark .menu-sheet .sheet{background:#251a12}
+@media(min-width:701px){
+ .menu-sheet .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:480px;border-radius:22px;padding:22px}
+}
+
+/* ---------- hidden birth form (keeps the engine fed on every page) ---------- */
+.birth-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- no-chart state on content pages ---------- */
+.no-chart{border:1px dashed rgba(176,138,60,.55);border-radius:14px;padding:18px;text-align:center}
+.no-chart p{margin:0 0 12px;font-size:15.5px;line-height:1.6}
+.no-chart .btn-main{margin-top:0}
+
+/* ---------- Build 2026-11-28: phone-first rebuild ----------
+   The base below is the phone design. Desktop gets enhancements
+   only through min-width media queries. Colours come from the
+   existing variables, so light and dark mode both work. */
+
+/* A split section's own heading is hidden: the life-area heading
+   above it is the heading. */
+.pred-sec-title-hidden{display:none}
+
+/* The marriage card, when it sits inside the Predictions flow,
+   is a plain section, not a separate card. */
+#predictionsBody > #marriageCard{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;margin:22px 0 6px}
+#predictionsBody > #marriageCard h2{margin-bottom:2px}
+#predictionsBody > #marriageCard .card-hint{margin-bottom:10px}
+
+/* ---------- Dasha timeline (vertical) ---------- */
+.dasha-now-card{background:linear-gradient(160deg,#f7e8c8,#f3ddb0);border:1.5px solid var(--accent);border-radius:16px;padding:16px 18px;margin:4px 0 18px}
+body.dark .dasha-now-card{background:linear-gradient(160deg,#3d2f1c,#332615);border-color:var(--accent)}
+.dasha-now-tag{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#fff;background:var(--accent);border-radius:999px;padding:4px 10px;margin-bottom:8px}
+.dasha-now-main{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--maroon);line-height:1.3}
+.dasha-now-sub{font-size:16px;font-weight:600;margin-top:4px}
+.dasha-now-dates{font-size:15px;margin-top:6px}
+.dasha-now-age{font-size:14px;opacity:.75;margin-top:2px}
+.dasha-tl-list{display:flex;flex-direction:column;gap:12px}
+.dasha-tl-md{border:1px solid rgba(176,138,60,.45);border-radius:16px;background:var(--paper2);overflow:hidden}
+.dasha-tl-md.dasha-tl-now{border:1.5px solid var(--accent);box-shadow:0 4px 18px rgba(180,140,20,.18)}
+.dasha-tl-md-btn,.dasha-tl-ad-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 16px;background:transparent;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.dasha-tl-dot{flex:none;width:14px;height:14px;border-radius:50%}
+.dasha-tl-titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dasha-tl-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--maroon)}
+.dasha-tl-dates{font-size:14.5px;opacity:.85}
+.dasha-tl-age{font-size:13.5px;opacity:.7}
+.dasha-tl-chev{flex:none;font-size:26px;line-height:1;color:var(--accent);transition:transform .2s ease}
+.dasha-tl-md-btn[aria-expanded="true"] .dasha-tl-chev,.dasha-tl-ad-btn[aria-expanded="true"] .dasha-tl-chev{transform:rotate(90deg)}
+.dasha-tl-ads{border-top:1px solid rgba(176,138,60,.25);padding:6px 10px 10px}
+.dasha-tl-ad{border:1px solid rgba(176,138,60,.3);border-radius:12px;margin-top:8px;background:rgba(255,253,246,.6)}
+body.dark .dasha-tl-ad{background:rgba(255,255,255,.03)}
+.dasha-tl-ad.dasha-tl-now{border-color:var(--accent)}
+.dasha-tl-ad-btn{min-height:56px;padding:12px 14px}
+.dasha-tl-ad-btn .dasha-tl-name{font-size:16.5px}
+.dasha-tl-pds{border-top:1px solid rgba(176,138,60,.25);padding:8px 14px 10px}
+.dasha-tl-pd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dasha-tl-pd-list li{display:flex;flex-direction:column;gap:1px;font-size:15px;padding:8px 0;border-bottom:1px solid rgba(176,138,60,.18)}
+.dasha-tl-pd-list li:last-child{border-bottom:0}
+.dasha-tl-pd-name{font-weight:700}
+.dasha-tl-pd-dates{font-size:13.5px;opacity:.8}
+
+/* ---------- Prashna Kundali steps ---------- */
+.prashna-step{margin:16px 0}
+.prashna-step-label{display:block;font-size:15px;font-weight:700;color:var(--maroon);font-family:'Playfair Display',serif;margin-bottom:8px}
+.prashna-step select,.prashna-step input{width:100%}
+.prashna-cast-btn{display:block;width:100%;min-height:56px;margin:20px 0 6px;background:var(--maroon);color:#f7efdc;border:0;border-radius:14px;font-size:17px;font-weight:700;font-family:'Playfair Display',serif;cursor:pointer}
+body.dark .prashna-cast-btn{background:var(--accent);color:#2a1c10}
+.prashna-chart-wrap{margin-bottom:14px}
+.prashna-chart-title{font-family:'Playfair Display',serif;font-size:19px;color:var(--maroon);margin:0 0 2px}
+.prashna-again{display:block;width:100%;min-height:52px;margin-top:18px;background:transparent;border:1.5px solid var(--accent);color:var(--maroon);border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+
+/* ---------- Tools cards ---------- */
+.tool-card{overflow:hidden}
+.tool-head{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:16px;background:transparent;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tool-ic{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(180,140,20,.14);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.tool-ic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool-titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tool-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--maroon)}
+.tool-desc{font-size:14.5px;line-height:1.45;opacity:.8}
+.tool-chev{flex:none;font-size:28px;line-height:1;color:var(--accent);transition:transform .2s ease}
+.tool-head[aria-expanded="true"] .tool-chev{transform:rotate(90deg)}
+.tool-body{border-top:1px solid rgba(176,138,60,.25);padding:6px 0 2px}
+
+/* Desktop: the timeline and tool cards breathe a little wider. */
+@media(min-width:701px){
+ .dasha-tl-md-btn{min-height:72px;padding:16px 20px}
+ .dasha-tl-name{font-size:19px}
+ .dasha-tl-pd-list li{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px}
+ .tool-head{min-height:84px;padding:18px 20px}
+}
+
+/* ---------- Build 2026-11-28f: dark readability ----------
+   User verdict on his phone: "everything pink text, not liking, not
+   easy or interesting to read." The pink is gone (see the sed in the
+   HTML files: --maroon #e0a899 -> #d9a05b, #e8b4a4 -> #e8b96a).
+   Contrast stays AAA: gold #e8b96a 10.4:1, #d9a05b 8.2:1, cream
+   #f3e9d2 15.6:1 on #171009. What makes it read well now is
+   hierarchy, not contrast: gold carries headings, labels and
+   accents; warm cream carries the reading text; muted tan is only
+   for secondary lines. Pink survives only as error red (#ff9d94).
+   The three rules below give long reading sections a lead-in line,
+   warm-white key words, a gold spine on each prediction card, and
+   prettier line breaks, without adding size or space. */
+body.dark .pred-text::first-line{color:#fbf3dd;font-weight:600}
+body.dark .pred-text b,body.dark .pred-text strong{color:#fbf3dd}
+.pred-text{text-wrap:pretty}
+body.dark .pred-item{border-left:3px solid rgba(217,185,106,.45)}

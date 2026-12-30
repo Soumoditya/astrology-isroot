@@ -1,0 +1,784 @@
+/* phone.css: COMPACT phone design for the Vedic chart site.
+   Build 2026-11-28f. Replaces the 2026-11-17h / 2026-11-28 morning
+   layer, which made everything BIGGER on phone (17px body, 26px
+   headings, 24px card padding, 28px gaps, 58px buttons). The user
+   tried it on his phone and said: everything too big, bad approach.
+   He was right. This layer does the opposite: a dense, app-like
+   phone design, not a squeezed desktop page and not an inflated one.
+   Every rule lives inside @media (max-width: 700px), so the desktop
+   layout is completely untouched. Loaded LAST, after the inline
+   styles and site.css, so these rules win at phone width at equal
+   specificity. Colours unchanged; dark mode keeps working because
+   no colour is set here except through opacity on the table-cell
+   labels.
+
+   Research principles applied (see methods/phone-compact-2026-11-28.md):
+   - Phone type scale: body 15.5px, supporting text 14px, labels
+     11-12px. Screen title 27px max, section headings 19px. Weight
+     and colour separate hierarchy, not size (Co-Star benchmark:
+     small type is fine when it is set well).
+   - Re-step spacing, do not scale: side padding 12px, card padding
+     13px 14px, card gap 12px, section gap 16px. Vertical space is
+     the scarce resource on a phone; the old layer spent it everywhere.
+   - Touch targets: 44px is the Apple HIG MINIMUM hit area, not the
+     default height. Buttons 40-48px, inputs 46px, nav 52px total.
+     The old 50-58px-everywhere was the bloat.
+   - Dense data as compact rows, not labelled cards: a planet is a
+     2-column grid of inline label:value pairs in one small card
+     (~110px tall, was ~450px). Repeat labels are visual noise, so
+     labels are tiny 10.5px caps inline with the value.
+   - Progressive disclosure stays: accordions and folds keep their
+     structure, but their headers are 40-48px, not 50-58px.
+   - One-row header: brand + language + mode on a single row at
+     390px (32px pills), not two stacked rows. Below 360px it wraps,
+     as the base rule already does. */
+
+/* ============================================================
+   0. Base rhythm: compact type, tight spacing
+   Before: body 17px/1.65, card 24px 18px, gap 28px, h2 26px.
+   ============================================================ */
+@media (max-width: 700px) {
+
+  body { font-size: 15.5px; line-height: 1.55; }
+
+  main { padding: 12px 12px 104px; }
+  body.has-chart main { padding-bottom: 104px; }
+
+  .card {
+    padding: 13px 14px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+  }
+
+  h2 { font-size: 19px; margin-bottom: 8px; }
+  h2::after { margin-top: 7px; }
+
+  .hint { font-size: 13.5px; line-height: 1.55; margin-top: 8px; }
+  .note { font-size: 14px; line-height: 1.55; padding: 10px 12px; }
+  .coords { font-size: 13.5px; line-height: 1.55; }
+
+  label {
+    font-size: 12px;
+    margin: 12px 0 5px;
+  }
+  label:first-child { margin-top: 2px; }
+
+  footer {
+    font-size: 12.5px;
+    line-height: 1.6;
+    padding: 18px 14px 24px;
+  }
+
+  /* ============================================================
+     1. Top bar: ONE row at 390px, compact pills.
+     Before: brand on its own line, controls on a second line,
+     38px Om, 44px pills. Two rows of header for one row of info.
+     Now: brand 28px Om + 15.5px name, 32px pills. Fits 390px.
+     At 360px and below the base wrap rule still applies (see the
+     max-width:360px block at the end of this file).
+     ============================================================ */
+  .topbar-inner { padding: 6px 12px; gap: 8px; flex-wrap: nowrap; }
+  .brand { flex: 0 1 auto; gap: 8px; min-width: 0; }
+  .top-controls { margin-left: auto; width: auto; justify-content: flex-end; gap: 6px; }
+  .brand-om { width: 28px; height: 28px; font-size: 15px; }
+  .brand-name { font-size: 15.5px; }
+  .seg { padding: 3px; }
+  .seg button {
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .seg.mode button { padding: 5px 8px; font-size: 13px; }
+
+  /* ============================================================
+     2. Hero: small, not a billboard.
+     Before: 48px padding, 38px title, 64px Om, 17px intro.
+     ============================================================ */
+  header.hero { padding: 26px 16px 22px; }
+  header.hero h1 { font-size: 27px; line-height: 1.15; margin-top: 10px; }
+  header.hero h1::after { margin-top: 10px; }
+  header.hero p {
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin-top: 8px;
+  }
+  header.hero .om { width: 44px; height: 44px; font-size: 24px; }
+
+  /* ============================================================
+     3. Form: 46px controls, not 54px. Labels tight to fields.
+     ============================================================ */
+  .row { gap: 8px; }
+
+  input[type=date], input[type=time], input[type=text],
+  input[type=number], select {
+    min-height: 46px;
+    padding: 11px 12px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .field-row { gap: 8px; }
+  .picker-btn {
+    width: 46px;
+    min-height: 46px;
+    border-radius: 10px;
+  }
+  .picker-btn svg { width: 22px; height: 22px; }
+  .field-err { font-size: 13.5px; margin-top: 5px; }
+
+  .gender { gap: 8px; }
+  .gender label {
+    min-height: 42px;
+    padding: 10px 16px;
+    font-size: 14.5px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .check {
+    min-height: 42px;
+    font-size: 14.5px;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .check input { width: 19px; height: 19px; }
+
+  .btn-main {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16.5px;
+    padding: 13px 24px;
+    margin-top: 14px;
+  }
+  .btn-ghost {
+    min-height: 42px;
+    padding: 10px 18px;
+    font-size: 14px;
+    margin: 8px 6px 0 0;
+  }
+
+  .adv { padding: 10px 12px; margin-top: 12px; }
+  .adv summary {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    font-size: 15.5px;
+  }
+
+  .sugg button {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+  }
+
+  /* Form bar after a chart is cast: text on its own line, the two
+     buttons share one row at 42px. Before: two stacked full-width
+     50px buttons. */
+  .form-bar-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .form-bar-row .fb-text { font-size: 15px; line-height: 1.45; }
+  .form-bar-row .fb-btns { flex-direction: row; gap: 8px; }
+  .form-bar-row .fb-btns .btn-ghost {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 10px 8px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     4. Chart screen: compact summary, pills, tabs, wheel frame
+     ============================================================ */
+  .summary { padding: 4px 0 2px; }
+  .summary .big { font-size: 23px; line-height: 1.25; }
+  .summary .sub { font-size: 14px; line-height: 1.55; margin-top: 6px; }
+  .summary::after { margin: 12px auto 0; }
+
+  .styles {
+    margin: 12px auto 4px;
+    padding: 4px;
+    max-width: none;
+  }
+  .styles button {
+    min-height: 40px;
+    padding: 9px 6px;
+    font-size: 14.5px;
+  }
+
+  .tabbar {
+    gap: 8px;
+    padding: 6px 2px 8px;
+    margin: 12px 0 4px;
+  }
+  .tabbar button {
+    min-height: 38px;
+    padding: 9px 14px;
+    font-size: 13.5px;
+  }
+
+  .chart-wrap {
+    padding: 10px 8px 8px;
+    margin: 8px auto 4px;
+    border-radius: 16px;
+  }
+
+  .car-bar { gap: 10px; margin-top: 10px; }
+  .car-bar > button {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  /* 13 dots at 8px + 7px gaps fit one row (188px). Before: 13px
+     dots wrapped to two rows under 50px arrows. */
+  .car-dots { gap: 7px; max-width: none; }
+  .car-dots button {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    font-size: 0;
+    line-height: 0;
+  }
+  .car-label { font-size: 13.5px; margin-top: 8px; line-height: 1.45; }
+  .car-label b { font-size: 15px; }
+
+  /* Download / share buttons: one small row. */
+  .dl-row { margin: 12px 0 2px; }
+  .dl-row .dl-btn { min-height: 40px; padding: 9px 14px; font-size: 13.5px; }
+
+  .opts-details, .legend-details {
+    margin: 12px 0 4px;
+    padding-top: 8px;
+  }
+  .opts-details summary, .legend-details summary {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    font-size: 15.5px;
+    padding: 9px 14px;
+  }
+  .opts-details summary::after, .legend-details summary::after { font-size: 22px; }
+
+  /* Chart options: label on its own line, option pills share a
+     wrapping row at 40px. Before: every option a stacked full-width
+     50px button. */
+  .opts { gap: 10px; margin: 12px 0 4px; }
+  .opts .opt-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+  .opts .opt-label {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    font-size: 12px;
+  }
+  .opts .opt-row button {
+    flex: 0 1 auto;
+    min-height: 40px;
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  .legend { font-size: 14px; line-height: 1.55; }
+  .legend h3 { font-size: 16px; margin: 12px 0 6px; }
+  .legend-list { gap: 8px; }
+  .legend-list li { gap: 8px; }
+  .legend-list .sym { font-size: 14px; }
+
+  /* ============================================================
+     5. Dense data: compact rows, not giant labelled cards.
+     THE core fix. Before: every table row was a card with 18px
+     padding, 16px gap, and every cell a stacked line (12.5px caps
+     label above a 16.5px value with 11px padding). One planet was
+     ~450px tall; nine planets were ~4,000px of scroll.
+     Now: a row card is 11px 12px with an 8px gap. Planet and
+     Chalit rows are a 2-column grid of inline label:value pairs
+     (tiny caps label + value on one line). One planet is ~110px.
+     Ashtakavarga is a 3-column mini-grid. Dasha Pratyantar rows
+     put the name full-width with Start and End side by side.
+     The td::before label texts are unchanged from the morning
+     build; only their display and size change.
+     ============================================================ */
+  .pred-sec .twrap,
+  .dasha-ad .twrap {
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .pred-sec table, .dasha-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-size: 13.5px;
+  }
+  .pred-sec thead, .dasha-table thead { display: none; }
+
+  .pred-sec tbody, .dasha-table tbody,
+  .pred-sec tfoot, .dasha-table tfoot { display: block; }
+
+  .pred-sec tbody tr, .dasha-table tbody tr,
+  .pred-sec tfoot tr {
+    display: block;
+    background: #fffdf6;
+    border: 1px solid rgba(176, 138, 60, .45);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 6px rgba(60, 30, 10, .05);
+  }
+  body.dark .pred-sec tbody tr, body.dark .dasha-table tbody tr,
+  body.dark .pred-sec tfoot tr {
+    background: #2a211a;
+    border-color: rgba(217, 185, 106, .3);
+  }
+  /* Moved-house and current-period rows keep their highlight. */
+  #chalitCard tbody tr.moved { background: #fbe9e7; }
+  body.dark #chalitCard tbody tr.moved { background: #4a2620; }
+  .dasha-table tbody tr.dasha-now { background: rgba(180, 140, 20, .2); }
+
+  .pred-sec td, .dasha-table td {
+    display: block;
+    border: 0;
+    border-bottom: 1px solid rgba(176, 138, 60, .22);
+    padding: 4px 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .pred-sec td:last-child, .dasha-table td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .pred-sec td:first-child, .dasha-table td:first-child {
+    padding-top: 0;
+  }
+
+  /* Planets and Bhava Chalit: 2-column grid of inline pairs.
+     The first cell (planet name) is the card title, full width.
+     The swipe hint is hidden: there is nothing left to swipe. */
+  #tableCard .twrap, #chalitCard .twrap {
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  #tableCard table, #chalitCard table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-size: 13.5px;
+  }
+  #tableCard thead, #chalitCard thead { display: none; }
+  #tableCard tbody, #chalitCard tbody { display: block; }
+  #tableCard tbody tr, #chalitCard tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    background: #fffdf6;
+    border: 1px solid rgba(176, 138, 60, .45);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 6px rgba(60, 30, 10, .05);
+  }
+  body.dark #tableCard tbody tr, body.dark #chalitCard tbody tr {
+    background: #2a211a;
+    border-color: rgba(217, 185, 106, .3);
+  }
+  #tableCard td, #chalitCard td {
+    display: block;
+    border: 0;
+    border-bottom: 1px solid rgba(176, 138, 60, .18);
+    padding: 4px 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  #tableCard td:last-child, #chalitCard td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  #tableCard td:first-child, #chalitCard td:first-child {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    /* The desktop swipe table pins this cell (sticky, solid
+       background, shadow). A card title must not be pinned. */
+    position: static;
+    background: transparent;
+    box-shadow: none;
+    z-index: auto;
+  }
+  /* Inline labels: tiny caps prefix, value right after it on the
+     same line. Before: label on its own line above the value. */
+  #tableCard td::before, #chalitCard td::before {
+    display: inline;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    opacity: .6;
+    margin-right: 6px;
+  }
+  #tableCard td:first-child::before, #chalitCard td:first-child::before {
+    content: none;
+  }
+  #tableCard td:nth-child(1)::before { content: none; }
+  #tableCard td:nth-child(2)::before { content: "Sign"; }
+  #tableCard td:nth-child(3)::before { content: "Degree"; }
+  #tableCard td:nth-child(4)::before { content: "Nakshatra"; }
+  #tableCard td:nth-child(5)::before { content: "House"; }
+  #tableCard td:nth-child(6)::before { content: "State"; }
+  #tableCard td:nth-child(7)::before { content: "Dignity"; }
+  #chalitCard td:nth-child(1)::before { content: none; }
+  #chalitCard td:nth-child(2)::before { content: "Sign"; }
+  #chalitCard td:nth-child(3)::before { content: "Rashi house"; }
+  #chalitCard td:nth-child(4)::before { content: "Chalit house"; }
+  .table-hint { display: none; }
+
+  /* Ashtakavarga: 3-column mini-grid. Title full width, each
+     planet a small stacked cell (label above, value below), Total
+     a full-width summary line. Shadbala and Compare use the same
+     2-column pair grid as Planets. */
+  .ashtakavarga-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 8px;
+  }
+  .ashtakavarga-table td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+  }
+  .ashtakavarga-table td:nth-child(n+2):nth-child(-n+8) {
+    text-align: center;
+    border-bottom: 0;
+    padding: 5px 0;
+  }
+  .ashtakavarga-table td:nth-child(9) {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(176, 138, 60, .35);
+    padding-top: 6px;
+    font-weight: 700;
+  }
+  .shadbala-table tbody tr, .compare-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .shadbala-table td:nth-child(1), .compare-table td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+  }
+  .kp-table tbody tr, .eph-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .kp-table td:nth-child(1), .eph-table td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+  }
+  .kp-sig-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .kp-sig-table td:nth-child(1) {
+    font-size: 15px;
+    font-weight: 700;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+  }
+  /* Dasha Pratyantar table: name full width, Start and End side
+     by side. */
+  .pred-sec .dasha-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .pred-sec .dasha-table td:nth-child(1) { grid-column: 1 / -1; }
+
+  /* Labels for the grid tables: inline tiny caps, same as Planets.
+     Ashtakavarga cells are stacked instead (narrow columns). */
+  .ashtakavarga-table td::before, .shadbala-table td::before,
+  .compare-table td::before, .kp-table td::before,
+  .kp-sig-table td::before, .eph-table td::before,
+  .dasha-table td::before {
+    display: inline;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    opacity: .6;
+    margin-right: 6px;
+  }
+  .ashtakavarga-table td:nth-child(n+2):nth-child(-n+8)::before {
+    display: block;
+    margin-right: 0;
+    margin-bottom: 1px;
+  }
+  .ashtakavarga-table td:nth-child(n+2):nth-child(-n+8) {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pred-sec .ashtakavarga-table td:nth-child(1)::before { content: none; }
+  .pred-sec .ashtakavarga-table td:nth-child(2)::before { content: "Sun"; }
+  .pred-sec .ashtakavarga-table td:nth-child(3)::before { content: "Moon"; }
+  .pred-sec .ashtakavarga-table td:nth-child(4)::before { content: "Mars"; }
+  .pred-sec .ashtakavarga-table td:nth-child(5)::before { content: "Mercury"; }
+  .pred-sec .ashtakavarga-table td:nth-child(6)::before { content: "Jupiter"; }
+  .pred-sec .ashtakavarga-table td:nth-child(7)::before { content: "Venus"; }
+  .pred-sec .ashtakavarga-table td:nth-child(8)::before { content: "Saturn"; }
+  .pred-sec .ashtakavarga-table td:nth-child(9)::before { content: "Total"; }
+  .pred-sec .shadbala-table td:nth-child(1)::before { content: "Planet"; }
+  .pred-sec .shadbala-table td:nth-child(2)::before { content: "Rupas"; }
+  .pred-sec .shadbala-table td:nth-child(3)::before { content: "Strongest"; }
+  .pred-sec .compare-table td:nth-child(1)::before { content: none; }
+  .pred-sec .compare-table td:nth-child(2)::before { content: "You"; }
+  .pred-sec .compare-table td:nth-child(3)::before { content: "Other"; }
+  .pred-sec .kp-table td:nth-child(1)::before { content: "House"; }
+  .pred-sec .kp-table td:nth-child(2)::before { content: "Cusp"; }
+  .pred-sec .kp-table td:nth-child(3)::before { content: "Sign lord"; }
+  .pred-sec .kp-table td:nth-child(4)::before { content: "Star lord"; }
+  .pred-sec .kp-table td:nth-child(5)::before { content: "Sub lord"; }
+  .pred-sec .kp-sig-table td:nth-child(1)::before { content: "House"; }
+  .pred-sec .kp-sig-table td:nth-child(2)::before { content: "Significators"; }
+  .eph-table td:nth-child(1)::before { content: "Planet"; }
+  .eph-table td:nth-child(2)::before { content: "Sign"; }
+  .eph-table td:nth-child(3)::before { content: "Degree"; }
+  .eph-table td:nth-child(4)::before { content: "Nakshatra"; }
+  .eph-table td:nth-child(5)::before { content: "State"; }
+  .pred-sec .dasha-table td:nth-child(1)::before { content: "Pratyantar Dasha"; }
+  .pred-sec .dasha-table td:nth-child(2)::before { content: "Start"; }
+  .pred-sec .dasha-table td:nth-child(3)::before { content: "End"; }
+
+  /* Tables without a distinguishing class: no invented labels. The
+     first cell is the card title, the rest are plain lines. */
+  .pred-sec td:first-child { font-size: 15px; font-weight: 700; }
+  .pred-sec td:first-child::before { content: none; }
+
+  #tableCard { margin-top: 12px; }
+  #tableCard h2 { font-size: 19px; }
+  #chalitCard { margin-top: 12px; }
+  .moved-tag { font-size: 11px; padding: 2px 8px; margin-left: 6px; }
+
+  /* ============================================================
+     6. Prediction cards: compact, one idea per small card
+     Before: 22px 18px padding, 18px gaps, 19px labels, 16.5px/1.75
+     text. The base styles were already tighter than the old phone
+     layer; this layer goes below the base.
+     ============================================================ */
+  .card-head { gap: 10px; margin-bottom: 4px; }
+  .card-ic { width: 34px; height: 34px; border-radius: 10px; }
+  .card-ic svg { width: 20px; height: 20px; }
+
+  .pred-sec { margin-top: 16px; }
+  .pred-sec h3 { font-size: 18px; margin-bottom: 8px; line-height: 1.3; }
+  .pred-sec-ic { width: 30px; height: 30px; border-radius: 9px; }
+  .pred-sec-ic svg { width: 18px; height: 18px; }
+
+  .pred-item {
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+  }
+  .pred-head { gap: 8px; }
+  .pred-label { font-size: 16px; line-height: 1.35; }
+  .pred-ic { width: 22px; height: 22px; }
+  .pred-ic svg { width: 22px; height: 22px; }
+  .pred-text { font-size: 15px; line-height: 1.6; margin-top: 8px; }
+  .pred-why { margin-top: 10px; padding-top: 8px; }
+  .pred-why summary {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    padding: 8px 12px;
+  }
+  .pred-why summary::after { font-size: 20px; }
+
+  .marr-win { padding: 13px 14px; border-radius: 12px; }
+  .marr-range { font-size: 17px; line-height: 1.35; }
+  .marr-badge { padding: 4px 10px; font-size: 12.5px; }
+  .marr-age { font-size: 13.5px; margin-top: 6px; line-height: 1.55; }
+  .marr-dasha { font-size: 14.5px; margin-top: 8px; line-height: 1.55; }
+  .marr-reasons {
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-top: 8px;
+    padding-left: 18px;
+  }
+  .marr-list { gap: 10px; margin-top: 10px; }
+  .marr-note { padding: 10px 12px; font-size: 13.5px; line-height: 1.55; }
+
+  /* Ask-any-topic box */
+  .any-topic { padding: 13px 14px; margin-bottom: 12px; border-radius: 12px; }
+  .any-topic h3 { font-size: 17px; line-height: 1.35; margin-bottom: 4px; }
+  .any-row { gap: 8px; margin: 10px 0 4px; }
+  .any-row select, .any-row input {
+    flex: 1 1 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  .any-row button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+
+  /* ============================================================
+     7. Dasha: the old nested folds AND the new vertical timeline.
+     The morning layer only sized the old folds; the timeline rows
+     (64px buttons in site.css) were never touched. Both are
+     compacted here.
+     ============================================================ */
+  .dasha-nest { gap: 10px; }
+  .dasha-md { border-radius: 12px; }
+  .dasha-md > summary {
+    min-height: 48px;
+    padding: 12px 14px;
+    gap: 4px 10px;
+  }
+  .dasha-md-name { font-size: 16.5px; line-height: 1.35; }
+  .dasha-md-dates { font-size: 13px; line-height: 1.45; }
+  .dasha-ad { margin: 0 8px 10px; border-radius: 10px; }
+  .dasha-ad > summary {
+    min-height: 44px;
+    padding: 11px 12px;
+    gap: 4px 10px;
+  }
+  .dasha-ad-name { font-size: 15px; line-height: 1.4; }
+  .dasha-ad-dates { font-size: 12.5px; line-height: 1.45; }
+  .dasha-ad .twrap { margin: 0 8px 10px; }
+  .dasha-tag { font-size: 11.5px; padding: 2px 8px; }
+
+  /* Vertical timeline (site.css base: 64px MD buttons, 56px AD). */
+  .dasha-now-card { padding: 12px 14px; margin: 4px 0 12px; border-radius: 14px; }
+  .dasha-now-tag { font-size: 11px; padding: 3px 8px; margin-bottom: 6px; }
+  .dasha-now-main { font-size: 18px; line-height: 1.3; }
+  .dasha-now-sub { font-size: 14px; margin-top: 2px; }
+  .dasha-now-dates { font-size: 13.5px; margin-top: 4px; }
+  .dasha-now-age { font-size: 12.5px; margin-top: 2px; }
+  .dasha-tl-list { gap: 8px; }
+  .dasha-tl-md { border-radius: 12px; }
+  .dasha-tl-md-btn, .dasha-tl-ad-btn {
+    min-height: 50px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .dasha-tl-dot { width: 11px; height: 11px; }
+  /* Titles flow on one line (name + dates, age wraps below) instead
+     of three stacked lines. Saves ~18px per row, 10 rows. */
+  .dasha-tl-titles { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 0; }
+  .dasha-tl-name { font-size: 16px; }
+  .dasha-tl-dates { font-size: 13px; }
+  .dasha-tl-age { font-size: 12px; }
+  .dasha-tl-chev { font-size: 20px; }
+  .dasha-tl-ads { padding: 4px 8px 8px; }
+  .dasha-tl-ad { margin-top: 6px; border-radius: 10px; }
+  .dasha-tl-ad-btn { min-height: 44px; padding: 9px 12px; }
+  .dasha-tl-ad-btn .dasha-tl-name { font-size: 15px; }
+  .dasha-tl-pds { padding: 6px 12px 8px; }
+  .dasha-tl-pd-list { gap: 0; }
+  .dasha-tl-pd-list li { font-size: 14px; padding: 5px 0; }
+  .dasha-tl-pd-dates { font-size: 12.5px; }
+
+  /* ============================================================
+     8. Birth details: stacked rows, tighter
+     ============================================================ */
+  .bd-row { padding: 10px 2px 8px; }
+  .bd-label { font-size: 12px; margin-bottom: 2px; }
+  .bd-value { font-size: 16px; line-height: 1.4; }
+
+  /* ============================================================
+     9. Match / saved charts / second person
+     ============================================================ */
+  #matchCard .opts-details summary {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    font-size: 15.5px;
+    padding: 9px 14px;
+  }
+
+  /* ============================================================
+     10. Content pages: smaller page heads and area headings
+     ============================================================ */
+  .page-head { margin: 4px 0 12px; }
+  .page-head h1 { font-size: 21px; margin-bottom: 6px; }
+  .page-head h1::after { margin-top: 7px; }
+  .page-head p { font-size: 14px; line-height: 1.55; }
+  .page-head .page-kicker { font-size: 11px; margin-bottom: 4px; }
+  .pred-area { font-size: 19px; margin: 16px 0 2px; padding-bottom: 6px; }
+  .pred-area-sub { font-size: 13px; margin: 0 0 4px; }
+
+  /* Tools cards (site.css base: 76px heads). */
+  .tool-head { min-height: 56px; padding: 11px 14px; gap: 10px; }
+  .tool-ic { width: 36px; height: 36px; border-radius: 10px; }
+  .tool-ic svg { width: 21px; height: 21px; }
+  .tool-title { font-size: 16px; }
+  .tool-desc { font-size: 13.5px; line-height: 1.4; }
+  .tool-chev { font-size: 22px; }
+  .tool-body { padding: 4px 0 0; }
+
+  /* Prashna steps. */
+  .prashna-step { margin: 12px 0; }
+  .prashna-step-label { font-size: 14.5px; margin-bottom: 6px; }
+  .prashna-cast-btn { min-height: 48px; margin: 14px 0 4px; font-size: 16px; }
+  .prashna-chart-title { font-size: 17px; }
+  .prashna-again { min-height: 46px; margin-top: 12px; font-size: 15px; }
+
+  /* No-chart state on content pages. */
+  .no-chart { padding: 13px 14px; }
+  .no-chart p { font-size: 14px; line-height: 1.55; margin-bottom: 10px; }
+
+  /* ============================================================
+     11. Bottom nav: 52px total, not 58px. Icons 22px, labels 11px.
+     site.css also sets 58px/27px inside max-width:700px; this file
+     loads after it, so these rules win.
+     ============================================================ */
+  #bottomNav { padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); }
+  #bottomNav a, #bottomNav button {
+    min-height: 52px;
+    padding: 6px 2px 5px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  #bottomNav a svg, #bottomNav button svg { width: 22px; height: 22px; }
+
+  /* Menu sheet. */
+  .menu-sheet .sheet { padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
+  .menu-sheet .sheet h2 { font-size: 18px; margin-bottom: 2px; }
+  .menu-sheet .sheet-close { width: 34px; height: 34px; font-size: 18px; }
+  .menu-sheet .sheet-group { margin: 12px 0 4px; }
+  .menu-sheet .sheet a { padding: 10px 8px; font-size: 15px; }
+}
+
+/* Very narrow phones: the base rule wraps the top bar (brand on its
+   own line, controls below). Keep that; one row cannot fit 360px. */
+@media (max-width: 360px) {
+  .topbar-inner { flex-wrap: wrap; }
+  .brand { flex: 1 1 100%; }
+  .top-controls { margin-left: 0; width: 100%; justify-content: flex-start; }
+}
